@@ -1,0 +1,240 @@
+/* ========================================
+   COLLAPSE BUTTON COMPONENT
+   Reusable toggle button for collapsing/expanding content
+   ======================================== */
+
+.collapse-button {
+  /* Base styling */
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0.25rem 0.5rem;
+  border-radius: 6px;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  color: #718096;
+  font-size: 1.2rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  min-height: 28px;
+  position: relative;
+  overflow: hidden;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.collapse-button::before {
+  content: '−';
+  font-weight: 600;
+  display: inline-block;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+/* Collapsed state shows plus icon */
+.collapse-button.collapsed::before {
+  content: '+';
+}
+
+/* Hover effects for expanded state */
+.collapse-button:not(.collapsed):hover {
+  background-color: rgba(102, 126, 234, 0.1);
+  color: #667eea;
+  transform: scale(1.15) rotate(90deg);
+}
+
+.collapse-button:not(.collapsed):hover::before {
+  transform: rotate(90deg);
+}
+
+/* Hover effects for collapsed state */
+.collapse-button.collapsed:hover {
+  background-color: rgba(102, 126, 234, 0.1);
+  color: #667eea;
+  transform: scale(1.15);
+}
+
+.collapse-button.collapsed:hover::before {
+  transform: rotate(0deg);
+}
+
+/* Active/pressed state */
+.collapse-button:active {
+  transform: scale(0.95);
+}
+
+.collapse-button.collapsed:active {
+  transform: scale(0.95);
+}
+
+/* Focus state for accessibility */
+.collapse-button:focus {
+  outline: 2px solid rgba(102, 126, 234, 0.5);
+  outline-offset: 2px;
+}
+
+.collapse-button:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.collapse-button:focus-visible {
+  outline: 2px solid #667eea;
+  outline-offset: 2px;
+}
+
+/* Disabled state */
+.collapse-button:disabled,
+.collapse-button.disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* Sizes */
+.collapse-button.small {
+  min-width: 24px;
+  min-height: 24px;
+  font-size: 1rem;
+  padding: 0.2rem 0.4rem;
+}
+
+.collapse-button.large {
+  min-width: 32px;
+  min-height: 32px;
+  font-size: 1.4rem;
+  padding: 0.3rem 0.6rem;
+}
+
+/* Rounded variant */
+.collapse-button.round {
+  border-radius: 50%;
+}
+
+/* Ghost variant (no background on hover) */
+.collapse-button.ghost:hover {
+  background-color: transparent;
+  color: #667eea;
+}
+
+/* Subtle variant (lighter hover) */
+.collapse-button.subtle:hover {
+  background-color: rgba(102, 126, 234, 0.05);
+}
+
+/* Smooth rotation transition for icon */
+.collapse-button .collapse-icon {
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.collapse-button:not(.collapsed) .collapse-icon {
+  transform: rotate(90deg);
+}
+
+/* Tooltip support */
+.collapse-button[data-tooltip]::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%) translateY(-4px);
+  background: #2d3748;
+  color: white;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  font-weight: 400;
+  z-index: 1000;
+}
+
+.collapse-button[data-tooltip]:hover::after {
+  opacity: 1;
+  transform: translateX(-50%) translateY(-2px);
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .collapse-button {
+    min-width: 26px;
+    min-height: 26px;
+    font-size: 1.1rem;
+    padding: 0.2rem 0.4rem;
+  }
+
+  .collapse-button[data-tooltip]::after {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .collapse-button {
+    min-width: 24px;
+    min-height: 24px;
+    font-size: 1rem;
+    padding: 0.15rem 0.3rem;
+  }
+}
+
+/* Animation for state change */
+@keyframes collapse-button-toggle {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(0.9);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.collapse-button.toggling {
+  animation: collapse-button-toggle 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  .collapse-button:focus {
+    outline: 3px solid #667eea;
+    outline-offset: 3px;
+  }
+
+  .collapse-button:hover {
+    background-color: rgba(102, 126, 234, 0.2);
+  }
+}
+
+/* Reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  .collapse-button,
+  .collapse-button::before,
+  .collapse-button .collapse-icon,
+  .collapse-button[data-tooltip]::after {
+    transition: none;
+  }
+
+  .collapse-button.toggling {
+    animation: none;
+  }
+}
+
+/* Dark mode support (optional) */
+@media (prefers-color-scheme: dark) {
+  .collapse-button {
+    color: #a0aec0;
+  }
+
+  .collapse-button:hover {
+    background-color: rgba(102, 126, 234, 0.2);
+    color: #9f7aea;
+  }
+
+  .collapse-button:focus {
+    outline-color: rgba(159, 122, 234, 0.6);
+  }
+}

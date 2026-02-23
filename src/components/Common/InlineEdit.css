@@ -1,0 +1,64 @@
+.inline-edit-display {
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 4px;
+  transition: background-color 0.2s ease;
+  min-height: 24px;
+  display: inline-block;
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid transparent;
+}
+
+.inline-edit-display:hover {
+  background-color: rgba(0, 0, 0, 0.05);
+  border-color: rgba(0, 0, 0, 0.1);
+}
+
+.inline-edit-input {
+  width: 100%;
+  padding: 4px 8px;
+  border: 2px solid #0066cc;
+  border-radius: 4px;
+  font-size: 14px;
+  font-family: inherit;
+  background-color: white;
+  box-sizing: border-box;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.inline-edit-input:focus {
+  border-color: #0052a3;
+  box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1);
+}
+
+.inline-edit-placeholder {
+  color: #9ca3af;
+  font-style: italic;
+}
+
+/* Responsive styles */
+@media (max-width: 768px) {
+  .inline-edit-display {
+    font-size: 0.9rem;
+    padding: 3px 6px;
+  }
+
+  .inline-edit-input {
+    font-size: 0.9rem;
+    padding: 3px 6px;
+  }
+}
+
+@media (max-width: 480px) {
+  .inline-edit-display {
+    font-size: 0.85rem;
+    padding: 2px 4px;
+  }
+
+  .inline-edit-input {
+    font-size: 0.85rem;
+    padding: 2px 4px;
+  }
+}

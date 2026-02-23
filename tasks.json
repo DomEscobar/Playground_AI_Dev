@@ -1,0 +1,34 @@
+{
+  "tasks": [
+    {
+      "id": "1",
+      "content": "Add expanded inline form CSS styles to index.css",
+      "status": "completed",
+      "priority": "high"
+    },
+    {
+      "id": "2",
+      "content": "Update AddCard component to use new inline form classes",
+      "status": "completed",
+      "priority": "high"
+    },
+    {
+      "id": "3",
+      "content": "Update AddColumn component to use new inline form classes",
+      "status": "completed",
+      "priority": "high"
+    },
+    {
+      "id": "4",
+      "content": "Add collapsed button state styles (plus icon, hover effects)",
+      "status": "completed",
+      "priority": "high"
+    },
+    {
+      "id": "5",
+      "content": "Add test scripts to root package.json and configure test runner",
+      "status": "completed",
+      "priority": "high"
+    }
+  ]
+}

@@ -1,0 +1,373 @@
+/* ========================================
+   ADD CARD BUTTON COMPONENT
+   Button and form for adding cards to a column
+   ======================================== */
+
+/* Main button - initial state */
+.add-card-button {
+  width: 100%;
+  padding: 0.6rem 1rem;
+  border: 2px dashed #cbd5e0;
+  border-radius: 6px;
+  background: transparent;
+  color: #4a5568;
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: inherit;
+  box-sizing: border-box;
+  margin-top: 0.5rem;
+}
+
+.add-card-button:hover {
+  border-color: #667eea;
+  background: rgba(102, 126, 234, 0.05);
+  color: #667eea;
+}
+
+.add-card-button:focus {
+  outline: none;
+  border-color: #667eea;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.15);
+}
+
+.add-card-button:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.add-card-button:focus-visible {
+  outline: 2px solid #667eea;
+  outline-offset: 2px;
+}
+
+.add-card-button:active {
+  transform: scale(0.98);
+}
+
+/* Form container */
+.add-card-button-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.5rem;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+/* Input field for card title */
+.add-card-input {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  border: 2px solid #e2e8f0;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  font-family: inherit;
+  background-color: white;
+  color: #2d3748;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  box-sizing: border-box;
+  outline: none;
+  min-height: 38px;
+}
+
+.add-card-input:hover {
+  border-color: #cbd5e0;
+}
+
+.add-card-input:focus {
+  border-color: #667eea;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.15);
+}
+
+.add-card-input::placeholder {
+  color: #a0aec0;
+}
+
+/* Textarea for card description */
+.add-card-textarea {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  border: 2px solid #e2e8f0;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  font-family: inherit;
+  background-color: white;
+  color: #2d3748;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  box-sizing: border-box;
+  outline: none;
+  min-height: 80px;
+  resize: vertical;
+}
+
+.add-card-textarea:hover {
+  border-color: #cbd5e0;
+}
+
+.add-card-textarea:focus {
+  border-color: #667eea;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.15);
+}
+
+.add-card-textarea::placeholder {
+  color: #a0aec0;
+}
+
+/* Actions container */
+.add-card-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* Submit button */
+.add-card-submit {
+  flex: 1;
+  padding: 0.6rem 1rem;
+  border: none;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: inherit;
+  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.25);
+}
+
+.add-card-submit:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.35);
+}
+
+.add-card-submit:active {
+  transform: translateY(0);
+}
+
+.add-card-submit:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.3);
+}
+
+.add-card-submit:focus-visible {
+  outline: 2px solid #667eea;
+  outline-offset: 2px;
+}
+
+.add-card-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Cancel button */
+.add-card-cancel {
+  flex: 1;
+  padding: 0.6rem 1rem;
+  border: 1px solid #cbd5e0;
+  border-radius: 6px;
+  background: #e2e8f0;
+  color: #4a5568;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: inherit;
+}
+
+.add-card-cancel:hover {
+  background: #cbd5e0;
+  color: #2d3748;
+  border-color: #a0aec0;
+}
+
+.add-card-cancel:focus {
+  outline: none;
+  border-color: #667eea;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.15);
+}
+
+.add-card-cancel:focus-visible {
+  outline: 2px solid #667eea;
+  outline-offset: 2px;
+}
+
+.add-card-cancel:active {
+  transform: scale(0.98);
+}
+
+/* Responsive styles */
+@media (max-width: 768px) {
+  .add-card-button {
+    padding: 0.5rem 0.875rem;
+    font-size: 0.9rem;
+    min-height: 36px;
+  }
+
+  .add-card-button-form {
+    gap: 0.6rem;
+    padding: 0.4rem;
+  }
+
+  .add-card-input,
+  .add-card-textarea,
+  .add-card-submit,
+  .add-card-cancel {
+    padding: 0.5rem 0.875rem;
+    font-size: 0.9rem;
+    min-height: 36px;
+  }
+
+  .add-card-textarea {
+    min-height: 70px;
+  }
+
+  .add-card-actions {
+    gap: 0.4rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .add-card-button {
+    padding: 0.45rem 0.75rem;
+    font-size: 0.85rem;
+    min-height: 34px;
+  }
+
+  .add-card-button-form {
+    gap: 0.5rem;
+    padding: 0.3rem;
+  }
+
+  .add-card-input,
+  .add-card-textarea,
+  .add-card-submit,
+  .add-card-cancel {
+    padding: 0.45rem 0.75rem;
+    font-size: 0.85rem;
+    min-height: 34px;
+  }
+
+  .add-card-textarea {
+    min-height: 60px;
+  }
+
+  .add-card-actions {
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+}
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+  .add-card-button {
+    color: #a0aec0;
+    border-color: #4a5568;
+  }
+
+  .add-card-button:hover {
+    border-color: #9f7aea;
+    background: rgba(159, 122, 234, 0.1);
+    color: #9f7aea;
+  }
+
+  .add-card-button:focus-visible {
+    outline-color: #9f7aea;
+  }
+
+  .add-card-button-form {
+    background: rgba(45, 55, 72, 0.95);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  }
+
+  .add-card-input,
+  .add-card-textarea {
+    background-color: #2d3748;
+    color: #e2e8f0;
+    border-color: #4a5568;
+  }
+
+  .add-card-input:hover,
+  .add-card-textarea:hover {
+    border-color: #718096;
+  }
+
+  .add-card-input:focus,
+  .add-card-textarea:focus {
+    border-color: #9f7aea;
+    box-shadow: 0 0 0 3px rgba(159, 122, 234, 0.2);
+  }
+
+  .add-card-input::placeholder,
+  .add-card-textarea::placeholder {
+    color: #718096;
+  }
+
+  .add-card-cancel {
+    background: #4a5568;
+    color: #e2e8f0;
+    border-color: #718096;
+  }
+
+  .add-card-cancel:hover {
+    background: #718096;
+    color: #2d3748;
+    border-color: #a0aec0;
+  }
+}
+
+/* Reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  .add-card-button,
+  .add-card-input,
+  .add-card-textarea,
+  .add-card-submit,
+  .add-card-cancel {
+    transition: none;
+  }
+
+  .add-card-submit:hover {
+    transform: none;
+  }
+
+  .add-card-cancel:active {
+    transform: none;
+  }
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  .add-card-button:focus-visible {
+    outline: 3px solid #667eea;
+    outline-offset: 3px;
+  }
+
+  .add-card-input:focus,
+  .add-card-textarea:focus {
+    box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.3);
+  }
+
+  .add-card-submit:focus-visible {
+    outline: 2px solid #667eea;
+    outline-offset: 2px;
+  }
+
+  .add-card-cancel:focus-visible {
+    outline: 2px solid #667eea;
+    outline-offset: 2px;
+  }
+}

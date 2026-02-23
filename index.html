@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kanban Board</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif; margin: 0; padding: 20px; background: #f5f5f5; }
+        .board { display: flex; gap: 20px; overflow-x: auto; padding-bottom: 20px; }
+        .column { background: #ebecf0; min-width: 300px; padding: 15px; border-radius: 8px; }
+        .column h3 { margin: 0 0 15px 0; font-size: 16px; color: #172b4d; }
+        .task { background: white; padding: 12px; margin-bottom: 10px; border-radius: 5px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .task strong { display: block; margin-bottom: 5px; }
+        .task p { margin: 5px 0; color: #5e6c84; font-size: 14px; }
+        .task-buttons { margin-top: 8px; display: flex; gap: 5px; }
+        .task-buttons button { padding: 4px 8px; font-size: 12px; cursor: pointer; }
+        .add-task { margin-top: 15px; display: flex; gap: 5px; }
+        .add-task input { flex: 1; padding: 8px; border: 1px solid #dfe1e6; border-radius: 4px; }
+        .add-task button { padding: 8px 12px; background: #0079bf; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        .add-task button:hover { background: #026aa7; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        const API_BASE = '/api/tasks';
+
+        function App() {
+            const [tasks, setTasks] = useState([]);
+            const [newTask, setNewTask] = useState({ title: '', description: '', status: 'todo' });
+
+            useEffect(() => {
+                fetchTasks();
+            }, []);
+
+            const fetchTasks = async () => {
+                try {
+                    const res = await fetch('/api/tasks');
+                    const data = await res.json();
+                    setTasks(data);
+                } catch (error) {
+                    console.error('Failed to fetch tasks:', error);
+                }
+            };
+
+            const createTask = async () => {
+                if (!newTask.title.trim()) return;
+                try {
+                    const res = await fetch('/api/tasks', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(newTask)
+                    });
+                    const task = await res.json();
+                    setTasks([...tasks, task]);
+                    setNewTask({ title: '', description: '', status: 'todo' });
+                } catch (error) {
+                    console.error('Failed to create task:', error);
+                }
+            };
+
+            const updateTask = async (id, updates) => {
+                try {
+                    const res = await fetch(`/api/tasks/${id}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(updates)
+                    });
+                    const updated = await res.json();
+                    setTasks(tasks.map(t => t.id === id ? updated : t));
+                } catch (error) {
+                    console.error('Failed to update task:', error);
+                }
+            };
+
+            const deleteTask = async (id) => {
+                try {
+                    await fetch(`/api/tasks/${id}`, { method: 'DELETE' });
+                    setTasks(tasks.filter(t => t.id !== id));
+                } catch (error) {
+                    console.error('Failed to delete task:', error);
+                }
+            };
+
+            const columns = [
+                { id: 'todo', title: 'To Do' },
+                { id: 'inprogress', title: 'In Progress' },
+                { id: 'done', title: 'Done' }
+            ];
+
+            const getTasksByStatus = (status) => tasks.filter(t => t.status === status);
+
+            return (
+                <div>
+                    <h1 style={{ textAlign: 'center', color: '#172b4d' }}>Kanban Board</h1>
+                    <div className="board">
+                        {columns.map(col => (
+                            <div key={col.id} className="column">
+                                <h3>{col.title}</h3>
+                                {getTasksByStatus(col.id).map(task => (
+                                    <div key={task.id} className="task">
+                                        <strong>{task.title}</strong>
+                                        {task.description && <p>{task.description}</p>}
+                                        <div className="task-buttons">
+                                            <button onClick={() => updateTask(task.id, { status: 'todo' })}>To Do</button>
+                                            <button onClick={() => updateTask(task.id, { status: 'inprogress' })}>In Progress</button>
+                                            <button onClick={() => updateTask(task.id, { status: 'done' })}>Done</button>
+                                            <button onClick={() => deleteTask(task.id)} style={{background:'#dc3545'}}>Delete</button>
+                                        </div>
+                                    </div>
+                                ))}
+                                <div className="add-task">
+                                    <input
+                                        type="text"
+                                        placeholder="New task title"
+                                        value={newTask.title}
+                                        onChange={(e) => setNewTask({...newTask, title: e.target.value})}
+                                    />
+                                    <button onClick={createTask}>Add</button>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>

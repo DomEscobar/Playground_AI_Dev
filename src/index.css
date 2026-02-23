@@ -1,0 +1,1652 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  min-height: 100vh;
+  color: #333;
+}
+
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-header {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  padding: 1.5rem 2rem;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+.app-header h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin: 0;
+}
+
+.app-main {
+  flex: 1;
+  padding: 2rem;
+  overflow-x: auto;
+}
+
+/* Board layout */
+.board {
+  display: flex;
+  gap: 1.5rem;
+  padding: 1rem 0;
+  min-height: calc(100vh - 160px);
+  align-items: flex-start;
+}
+
+/* Column styles */
+.column {
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 12px;
+  padding: 1rem;
+  min-width: 300px;
+  max-width: 300px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.column:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+}
+
+.column.dragging {
+  opacity: 0.5;
+  transform: rotate(5deg);
+}
+
+.column-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 2px solid #e2e8f0;
+}
+
+.column-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #2d3748;
+  border: none;
+  background: transparent;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  width: 100%;
+  transition: background-color 0.2s;
+}
+
+.column-title:hover {
+  background-color: #f7fafc;
+}
+
+.column-title:focus {
+  outline: 2px solid #667eea;
+  background-color: white;
+}
+
+.column-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.column-actions button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0.25rem;
+  border-radius: 4px;
+  transition: background-color 0.2s;
+  color: #718096;
+}
+
+.column-actions button:hover {
+  background-color: #fed7d7;
+  color: #c53030;
+}
+
+/* Collapse button styles */
+.collapse-button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0.25rem 0.5rem;
+  border-radius: 6px;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  color: #718096;
+  font-size: 1.2rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  min-height: 28px;
+  position: relative;
+  overflow: hidden;
+}
+
+.collapse-button::before {
+  content: '−';
+  font-weight: 600;
+  display: inline-block;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+/* Collapsed state shows plus icon */
+.collapse-button.collapsed::before {
+  content: '+';
+}
+
+/* Hover effects for expanded state */
+.collapse-button:not(.collapsed):hover {
+  background-color: rgba(102, 126, 234, 0.1);
+  color: #667eea;
+  transform: scale(1.15) rotate(90deg);
+}
+
+.collapse-button:not(.collapsed):hover::before {
+  transform: rotate(90deg);
+}
+
+/* Hover effects for collapsed state */
+.collapse-button.collapsed:hover {
+  background-color: rgba(102, 126, 234, 0.1);
+  color: #667eea;
+  transform: scale(1.15);
+}
+
+.collapse-button.collapsed:hover::before {
+  transform: rotate(0deg);
+}
+
+/* Active/pressed state */
+.collapse-button:active {
+  transform: scale(0.95);
+}
+
+.collapse-button.collapsed:active {
+  transform: scale(0.95);
+}
+
+/* Focus state for accessibility */
+.collapse-button:focus {
+  outline: 2px solid rgba(102, 126, 234, 0.5);
+  outline-offset: 2px;
+}
+
+.collapse-button:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Column collapsed state - smooth transition */
+.column.collapsed {
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.column.collapsed .column-cards,
+.column.collapsed .add-card {
+  opacity: 0;
+  transform: translateY(-10px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+/* Smooth height transition for column body */
+.column-cards {
+  transition: opacity 0.3s ease 0.1s;
+}
+
+/* Enhanced inline form entry animation */
+@keyframes slideInFade {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.inline-form {
+  animation: slideInFade 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: hidden;
+}
+
+/* Staggered animation for form children */
+.inline-form > * {
+  animation: fadeInSlideUp 0.25s ease-out backwards;
+}
+
+.inline-form > *:nth-child(1) { animation-delay: 0.05s; }
+.inline-form > *:nth-child(2) { animation-delay: 0.1s; }
+.inline-form > *:nth-child(3) { animation-delay: 0.15s; }
+
+/* Verdict mode toggle transitions */
+.card-verdict {
+  transition: all 0.3s ease;
+}
+
+.verdict-add-btn {
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.verdict-edit-form {
+  animation: slideInFade 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Form field focus-within indicators */
+.inline-form-input:focus,
+.inline-form-textarea:focus {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.inline-form-submit,
+.inline-form-cancel {
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Cancel button hover should be smooth */
+.inline-form-cancel:hover {
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.1s ease;
+}
+
+/* ========================================
+   TOGGLE STATE TRANSITIONS PACKAGE
+   ======================================== */
+
+/* Smooth state change with fade and scale */
+@keyframes toggleOn {
+  0% {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes toggleOff {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+
+/* Fade toggle utility - for smooth opacity transitions */
+@keyframes fadeToggleIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes fadeToggleOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+/* Slide toggle utilities */
+@keyframes slideToggleDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideToggleUp {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+/* Scale toggle utilities */
+@keyframes scaleToggleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes scaleToggleOut {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+/* Toggle container for smooth height transitions */
+.toggle-enter {
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1), 
+              opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+              margin 0.3s ease;
+}
+
+.toggle-enter-active {
+  max-height: 500px;
+  opacity: 1;
+}
+
+.toggle-exit {
+  max-height: 500px;
+  opacity: 1;
+  overflow: hidden;
+  transition: max-height 0.3s cubic-bezier(0.4, 0, 0.2, 1), 
+              opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+              margin 0.3s ease;
+}
+
+.toggle-exit-active {
+  max-height: 0;
+  opacity: 0;
+}
+
+/* Verdict toggle transition - smooth crossfade between verdict and add button */
+.verdict-toggle-container {
+  position: relative;
+  min-height: 40px;
+}
+
+.verdict-display,
+.verdict-add-btn {
+  transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+              transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.verdict-display {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.verdict-display.toggle-out {
+  opacity: 0;
+  transform: translateY(-8px);
+  position: absolute;
+  width: 100%;
+  pointer-events: none;
+}
+
+.verdict-add-btn {
+  opacity: 0;
+  transform: translateY(8px);
+  position: absolute;
+  width: 100%;
+  pointer-events: none;
+}
+
+.verdict-add-btn.toggle-in {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+  position: relative;
+}
+
+/* Verdict display transition */
+.verdict-display {
+  transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Enhanced verdict type transitions */
+.verdict-display.verdict-verified {
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.verdict-display.verdict-rejected {
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.verdict-display.verdict-needs_revision {
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.verdict-display.verdict-pending {
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Verdict add button with enhanced toggle animation */
+.verdict-add-btn {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.verdict-add-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(72, 187, 120, 0.3);
+}
+
+.verdict-add-btn:active {
+  transform: translateY(0);
+}
+
+/* Card verdict section smooth height transition */
+.card-verdict {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: hidden;
+}
+
+/* Toggle button micro-interactions */
+.toggle-btn {
+  position: relative;
+  overflow: hidden;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.toggle-btn::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle, rgba(255,255,255,0.3) 0%, transparent 70%);
+  transform: translate(-50%, -50%) scale(0);
+  opacity: 0;
+  transition: transform 0.4s ease, opacity 0.4s ease;
+  pointer-events: none;
+}
+
+.toggle-btn:active::after {
+  transform: translate(-50%, -50%) scale(2);
+  opacity: 1;
+  transition: transform 0s, opacity 0s;
+}
+
+/* Loading/submit state */
+.is-loading {
+  pointer-events: none;
+  opacity: 0.7;
+  position: relative;
+}
+
+.is-loading::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  border: 2px solid transparent;
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+/* Success/error state transitions */
+.state-change-success {
+  animation: success-pulse 0.6s ease;
+}
+
+.state-change-error {
+  animation: error-shake 0.5s ease;
+}
+
+@keyframes success-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(72, 187, 120, 0.4); }
+  50% { box-shadow: 0 0 0 8px rgba(72, 187, 120, 0); }
+}
+
+@keyframes error-shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-4px); }
+  40%, 80% { transform: translateX(4px); }
+}
+
+/* Column state transitions */
+.column {
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), 
+              box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+              opacity 0.2s ease;
+}
+
+/* Smooth column cards height transition during collapse */
+.column-cards {
+  transition: opacity 0.3s ease 0.1s, 
+              transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Task actions smooth reveal */
+.task-actions {
+  transition: opacity 0.25s cubic-bezier(0.4, 0, 0.2, 1), 
+              transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.task-card:hover .task-actions {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Button ripple effect removed for cleaner CSS, using scale instead */
+.btn {
+  transition: opacity 0.2s ease, transform 0.1s ease, box-shadow 0.2s ease;
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+/* Form field smooth transitions */
+.form-group input,
+.form-group textarea,
+.form-group select {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+/* Priority badge transitions with color change */
+.task-priority {
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.3s ease;
+}
+
+.task-card:hover .task-priority {
+  transform: scale(1.05);
+}
+
+/* Drop zone indicator animation */
+.tasks-container {
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.tasks-container.drag-over {
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+/* General transition utility class */
+.transition-smooth {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+.transition-fast {
+  transition: all 0.15s ease !important;
+}
+
+.transition-slow {
+  transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+/* Focus visible for accessibility */
+*:focus-visible {
+  transition: outline-offset 0.2s ease, outline-color 0.2s ease;
+}
+
+/* Column collapsed state - smooth transition */
+.column.collapsed {
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.column.collapsed .column-cards,
+.column.collapsed .add-card {
+  opacity: 0;
+  transform: translateY(-10px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+/* Collapse button styles */
+.collapse-button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0.25rem 0.5rem;
+  border-radius: 6px;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  color: #718096;
+  font-size: 1.2rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  min-height: 28px;
+  position: relative;
+  overflow: hidden;
+}
+
+.collapse-button::before {
+  content: '−';
+  font-weight: 600;
+  display: inline-block;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+/* Collapsed state shows plus icon */
+.collapse-button.collapsed::before {
+  content: '+';
+}
+
+/* Hover effects for expanded state */
+.collapse-button:not(.collapsed):hover {
+  background-color: rgba(102, 126, 234, 0.1);
+  color: #667eea;
+  transform: scale(1.15) rotate(90deg);
+}
+
+.collapse-button:not(.collapsed):hover::before {
+  transform: rotate(90deg);
+}
+
+/* Hover effects for collapsed state */
+.collapse-button.collapsed:hover {
+  background-color: rgba(102, 126, 234, 0.1);
+  color: #667eea;
+  transform: scale(1.15);
+}
+
+.collapse-button.collapsed:hover::before {
+  transform: rotate(0deg);
+}
+
+/* Active/pressed state */
+.collapse-button:active {
+  transform: scale(0.95);
+}
+
+.collapse-button.collapsed:active {
+  transform: scale(0.95);
+}
+
+/* Focus state for accessibility */
+.collapse-button:focus {
+  outline: 2px solid rgba(102, 126, 234, 0.5);
+  outline-offset: 2px;
+}
+
+.collapse-button:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Enhanced inline form entry animation */
+@keyframes slideInFade {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes fadeInSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.inline-form {
+  animation: slideInFade 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: hidden;
+}
+
+/* Staggered animation for form children */
+.inline-form > * {
+  animation: fadeInSlideUp 0.25s ease-out backwards;
+}
+
+.inline-form > *:nth-child(1) { animation-delay: 0.05s; }
+.inline-form > *:nth-child(2) { animation-delay: 0.1s; }
+.inline-form > *:nth-child(3) { animation-delay: 0.15s; }
+
+/* Form field focus-within indicators */
+.inline-form-input:focus,
+.inline-form-textarea:focus {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.inline-form-submit,
+.inline-form-cancel {
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Cancel button hover should be smooth */
+.inline-form-cancel:hover {
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.1s ease;
+}
+
+/* Smooth height animation for wrapper elements */
+.toggle-container {
+  overflow: hidden;
+  transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1), 
+              opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Card content area smooth toggle */
+.card > *:not(.card-header):not(.card-actions):not(.card-verdict):not(.verdict-edit-form) {
+  transition: opacity 0.3s ease;
+}
+
+/* Editing state indicators */
+.column-title:focus,
+.card-title:focus {
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+/* Animate inline forms when they appear */
+.inline-form {
+  animation: fadeInSlideUp 0.3s ease-out;
+}
+
+/* Animate inputs/textareas when appearing in edit mode */
+input.column-title,
+input.card-title,
+textarea.card-description {
+  animation: fadeInSlideUp 0.2s ease-out;
+}
+
+/* Add buttons */
+.add-column {
+  min-width: 300px;
+  background: rgba(255, 255, 255, 0.6);
+  border: 2px dashed #cbd5e0;
+  border-radius: 12px;
+  padding: 1.5rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #718096;
+  font-weight: 500;
+  font-size: 1rem;
+}
+
+.add-column:hover {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: #667eea;
+  color: #667eea;
+}
+
+.add-card {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 0.75rem 1.25rem;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.95rem;
+  margin-top: 0.5rem;
+  width: 100%;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.25);
+  position: relative;
+  overflow: hidden;
+  min-height: 40px;
+}
+
+.add-card::before {
+  content: '+';
+  font-size: 1.2em;
+  font-weight: 700;
+  line-height: 1;
+  transition: transform 0.3s ease;
+}
+
+.add-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.35);
+}
+
+.add-card:hover::before {
+  transform: rotate(90deg);
+}
+
+.add-card:active {
+  transform: translateY(0) scale(0.98);
+  box-shadow: 0 2px 6px rgba(102, 126, 234, 0.25);
+}
+
+.add-card:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.3), 0 6px 20px rgba(102, 126, 234, 0.35);
+}
+
+.add-card:focus:not(:focus-visible) {
+  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.25);
+}
+
+.add-card:focus-visible {
+  outline: 2px solid #667eea;
+  outline-offset: 2px;
+}
+
+.add-card:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: 0 2px 4px rgba(102, 126, 234, 0.15);
+}
+
+/* Micro-interaction pulse on hover */
+.add-card::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, transparent 70%);
+  transform: translate(-50%, -50%) scale(0);
+  opacity: 0;
+  transition: transform 0.4s ease, opacity 0.4s ease;
+  pointer-events: none;
+}
+
+.add-card:hover::after {
+  transform: translate(-50%, -50%) scale(2);
+  opacity: 1;
+  transition: transform 0s, opacity 0s;
+}
+
+.add-card:active::after {
+  transform: translate(-50%, -50%) scale(1.5);
+  opacity: 0.5;
+}
+
+/* Inline Form Styles */
+.inline-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.inline-form-input,
+.inline-form-textarea {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 2px solid #e2e8f0;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-family: inherit;
+  background-color: white;
+  color: #2d3748;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.inline-form-input:hover,
+.inline-form-textarea:hover {
+  border-color: #cbd5e0;
+}
+
+.inline-form-input:focus,
+.inline-form-textarea:focus {
+  outline: none;
+  border-color: #667eea;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.15);
+}
+
+.inline-form-textarea {
+  min-height: 80px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.inline-form-textarea::placeholder {
+  color: #a0aec0;
+}
+
+.inline-form-input::placeholder {
+  color: #a0aec0;
+}
+
+.inline-form-actions {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.inline-form-submit,
+.inline-form-cancel {
+  flex: 1;
+  padding: 0.625rem 1.25rem;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+}
+
+.inline-form-submit {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.25);
+}
+
+.inline-form-submit:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.35);
+}
+
+.inline-form-submit:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 4px rgba(102, 126, 234, 0.2);
+}
+
+.inline-form-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.inline-form-cancel {
+  background: #e2e8f0;
+  color: #4a5568;
+  border: 1px solid #cbd5e0;
+}
+
+.inline-form-cancel:hover {
+  background: #cbd5e0;
+  color: #2d3748;
+}
+
+.inline-form-cancel:active {
+  background: #a0aec0;
+  transform: scale(0.98);
+}
+
+/* Inline form compact variant */
+.inline-form-compact {
+  gap: 0.5rem;
+}
+
+.inline-form-compact .inline-form-input,
+.inline-form-compact .inline-form-textarea {
+  padding: 0.5rem 0.75rem;
+}
+
+.inline-form-compact .inline-form-submit,
+.inline-form-compact .inline-form-cancel {
+  padding: 0.5rem 1rem;
+  min-height: 36px;
+}
+
+/* Inline form error state */
+.inline-form-input.error,
+.inline-form-textarea.error {
+  border-color: #fc8181;
+}
+
+.inline-form-input.error:focus,
+.inline-form-textarea.error:focus {
+  box-shadow: 0 0 0 3px rgba(252, 129, 129, 0.15);
+}
+
+.inline-form-error {
+  color: #e53e3e;
+  font-size: 0.85rem;
+  margin-top: -0.25rem;
+}
+
+/* Drop indicator */
+.drop-indicator {
+  height: 4px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 2px;
+  margin: 0.5rem 0;
+  animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+
+.empty-column {
+  text-align: center;
+  color: #a0aec0;
+  padding: 2rem 1rem;
+  font-style: italic;
+}
+
+/* Toggle state animations */
+@keyframes fadeInSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Animate inline forms when they appear */
+.inline-form {
+  animation: fadeInSlideUp 0.3s ease-out;
+}
+
+/* Animate inputs/textareas when appearing in edit mode */
+input.column-title,
+input.card-title,
+textarea.card-description {
+  animation: fadeInSlideUp 0.2s ease-out;
+}
+
+/* ========================================
+   TOGGLE UTILITY CLASSES
+   ======================================== */
+
+/* Simple fade toggle */
+.fade-toggle {
+  transition: opacity 0.3s ease;
+}
+
+.fade-toggle.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.fade-toggle.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Slide toggle for dropdowns/menus */
+.slide-toggle {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transform-origin: top;
+}
+
+.slide-toggle.collapsed {
+  transform: scaleY(0);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.slide-toggle.expanded {
+  transform: scaleY(1);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Scale toggle for buttons and icons */
+.scale-toggle {
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.scale-toggle.inactive {
+  transform: scale(0);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.scale-toggle.active {
+  transform: scale(1);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Flip toggle for toggle switches */
+.flip-toggle {
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transform-style: preserve-3d;
+}
+
+.flip-toggle.off {
+  transform: rotateY(0deg);
+}
+
+.flip-toggle.on {
+  transform: rotateY(180deg);
+}
+
+/* Height toggle for accordions */
+.height-toggle {
+  transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+              opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: hidden;
+}
+
+.height-toggle.closed {
+  max-height: 0;
+  opacity: 0;
+}
+
+.height-toggle.open {
+  max-height: 1000px;
+  opacity: 1;
+}
+
+/* Position toggle for off-canvas menus */
+.position-toggle {
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.position-toggle.hidden {
+  transform: translateX(-100%);
+}
+
+.position-toggle.visible {
+  transform: translateX(0);
+}
+
+/* Color toggle for theme/state changes */
+.color-toggle {
+  transition: background-color 0.3s ease,
+              color 0.3s ease,
+              border-color 0.3s ease,
+              box-shadow 0.3s ease;
+}
+
+/* Morph button toggle */
+.morph-toggle {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.morph-toggle.icon-mode {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 50%;
+}
+
+.morph-toggle.text-mode {
+  width: auto;
+  height: auto;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+}
+
+/* Smooth content reveal toggle */
+.reveal-toggle {
+  animation: revealContent 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes revealContent {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Blur toggle for modal/overlay states */
+.blur-toggle {
+  transition: filter 0.3s ease;
+}
+
+.blur-toggle.blurred {
+  filter: blur(5px);
+}
+
+.blur-toggle.clear {
+  filter: blur(0);
+}
+
+/* Loading state toggle */
+.loading-toggle {
+  transition: opacity 0.2s ease;
+}
+
+.loading-toggle.loading {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.loading-toggle.loaded {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Error state toggle */
+.error-toggle {
+  transition: all 0.3s ease;
+}
+
+.error-toggle.has-error {
+  border-color: #fc8181 !important;
+  box-shadow: 0 0 0 3px rgba(252, 129, 129, 0.15) !important;
+}
+
+.error-toggle.no-error {
+  border-color: #e2e8f0 !important;
+  box-shadow: none !important;
+}
+
+/* Success state toggle */
+.success-toggle {
+  transition: all 0.3s ease;
+}
+
+.success-toggle.success {
+  border-color: #48bb78 !important;
+  box-shadow: 0 0 0 3px rgba(72, 187, 120, 0.15) !important;
+}
+
+.success-toggle.no-success {
+  border-color: #e2e8f0 !important;
+  box-shadow: none !important;
+}
+
+/* Responsive Styles */
+
+/* Tablet (768px - 1024px) */
+@media (max-width: 1024px) {
+  .app-header {
+    padding: 1.25rem 1.5rem;
+  }
+
+  .app-header h1 {
+    font-size: 1.75rem;
+  }
+
+  .app-main {
+    padding: 1.5rem;
+  }
+
+  .board {
+    gap: 1.25rem;
+  }
+
+  .column {
+    min-width: 280px;
+    max-width: 280px;
+  }
+
+  .column-header {
+    margin-bottom: 0.875rem;
+    padding-bottom: 0.6rem;
+  }
+
+  .column-title {
+    font-size: 1rem;
+  }
+
+  .card {
+    padding: 0.875rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .card-title {
+    font-size: 0.9rem;
+  }
+
+  .card-description {
+    font-size: 0.85rem;
+  }
+
+  .add-card {
+    padding: 0.55rem 0.9rem;
+    font-size: 0.95rem;
+  }
+
+  .inline-form-input,
+  .inline-form-textarea {
+    padding: 0.65rem 0.9rem;
+  }
+
+  .modal {
+    max-width: 350px;
+    padding: 1.75rem;
+  }
+}
+
+/* Mobile (< 768px) */
+@media (max-width: 768px) {
+  .app-header {
+    padding: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .app-header h1 {
+    font-size: 1.5rem;
+    width: 100%;
+    margin-bottom: 0.5rem;
+  }
+
+  .app-main {
+    padding: 1rem;
+  }
+
+  .board {
+    flex-direction: column;
+    gap: 1rem;
+    padding: 0.5rem 0;
+    min-height: auto;
+  }
+
+  .column {
+    min-width: 100%;
+    max-width: 100%;
+    width: 100%;
+    padding: 0.875rem;
+  }
+
+  .column-header {
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.5rem;
+  }
+
+  .column-title {
+    font-size: 1rem;
+  }
+
+  .column-actions button {
+    padding: 0.2rem 0.4rem;
+    font-size: 0.8rem;
+  }
+
+  .column-cards {
+    min-height: 80px;
+    padding: 0.2rem;
+  }
+
+  .card {
+    padding: 0.75rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .card-title {
+    font-size: 0.9rem;
+  }
+
+  .card-description {
+    font-size: 0.8rem;
+    line-height: 1.4;
+  }
+
+  .card-actions button {
+    padding: 0.2rem 0.3rem;
+    font-size: 0.75rem;
+  }
+
+  .add-column {
+    min-width: 100%;
+    padding: 1rem;
+    font-size: 0.9rem;
+  }
+
+  .add-card {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.9rem;
+    margin-top: 0.4rem;
+  }
+
+  .collapse-button {
+    min-width: 26px;
+    min-height: 26px;
+    font-size: 1.1rem;
+  }
+
+  .inline-form {
+    gap: 0.6rem;
+  }
+
+  .inline-form-input,
+  .inline-form-textarea {
+    padding: 0.6rem 0.8rem;
+    font-size: 0.9rem;
+  }
+
+  .inline-form-textarea {
+    min-height: 70px;
+  }
+
+  .inline-form-actions {
+    gap: 0.5rem;
+    margin-top: 0.4rem;
+  }
+
+  .inline-form-submit,
+  .inline-form-cancel {
+    padding: 0.5rem 1rem;
+    font-size: 0.9rem;
+    min-height: 38px;
+  }
+
+  .modal-overlay {
+    padding: 1rem;
+  }
+
+  .modal {
+    width: 95%;
+    max-width: none;
+    padding: 1.5rem;
+  }
+
+  .modal h2 {
+    font-size: 1.1rem;
+    margin-bottom: 1rem;
+  }
+
+  .modal input,
+  .modal textarea {
+    padding: 0.6rem;
+    margin-bottom: 0.75rem;
+    font-size: 0.9rem;
+  }
+
+  .modal textarea {
+    min-height: 80px;
+  }
+
+  .modal-buttons {
+    gap: 0.5rem;
+    margin-top: 1rem;
+  }
+
+  .modal-buttons button {
+    padding: 0.5rem 1rem;
+    font-size: 0.9rem;
+  }
+
+  .drop-indicator {
+    margin: 0.4rem 0;
+  }
+
+  .empty-column {
+    padding: 1.5rem 0.75rem;
+    font-size: 0.9rem;
+  }
+}
+
+/* Small Mobile (< 480px) */
+@media (max-width: 480px) {
+  .app-header {
+    padding: 0.875rem;
+  }
+
+  .app-header h1 {
+    font-size: 1.25rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .app-main {
+    padding: 0.75rem;
+  }
+
+  .board {
+    gap: 0.75rem;
+  }
+
+  .column {
+    padding: 0.75rem;
+  }
+
+  .column-header {
+    margin-bottom: 0.5rem;
+    padding-bottom: 0.4rem;
+  }
+
+  .column-title {
+    font-size: 0.95rem;
+  }
+
+  .column-actions button {
+    padding: 0.15rem 0.3rem;
+    font-size: 0.75rem;
+  }
+
+  .collapse-button {
+    min-width: 24px;
+    min-height: 24px;
+    font-size: 1rem;
+  }
+
+  .card {
+    padding: 0.6rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .card-title {
+    font-size: 0.85rem;
+  }
+
+  .card-description {
+    font-size: 0.75rem;
+  }
+
+  .card-actions button {
+    padding: 0.15rem 0.25rem;
+    font-size: 0.7rem;
+  }
+
+  .add-column {
+    padding: 0.75rem;
+    font-size: 0.85rem;
+  }
+
+  .add-card {
+    padding: 0.45rem 0.65rem;
+    font-size: 0.85rem;
+    margin-top: 0.3rem;
+  }
+
+  .inline-form {
+    gap: 0.5rem;
+  }
+
+  .inline-form-input,
+  .inline-form-textarea {
+    padding: 0.5rem 0.7rem;
+    font-size: 0.85rem;
+  }
+
+  .inline-form-textarea {
+    min-height: 60px;
+  }
+
+  .inline-form-actions {
+    gap: 0.4rem;
+    margin-top: 0.3rem;
+  }
+
+  .inline-form-submit,
+  .inline-form-cancel {
+    padding: 0.45rem 0.85rem;
+    font-size: 0.85rem;
+    min-height: 36px;
+  }
+
+  .modal {
+    padding: 1.25rem;
+  }
+
+  .modal h2 {
+    font-size: 1rem;
+    margin-bottom: 0.875rem;
+  }
+
+  .modal input,
+  .modal textarea {
+    padding: 0.5rem;
+    margin-bottom: 0.65rem;
+    font-size: 0.85rem;
+  }
+
+  .modal-buttons {
+    gap: 0.4rem;
+    margin-top: 0.875rem;
+  }
+
+  .modal-buttons button {
+    padding: 0.45rem 0.85rem;
+    font-size: 0.85rem;
+  }
+
+  .empty-column {
+    padding: 1.25rem 0.6rem;
+    font-size: 0.8rem;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+}
